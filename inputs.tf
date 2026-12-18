@@ -106,6 +106,15 @@ variable "launch_type" {
         error_message = "launch_type must be 'EC2' or 'FARGATE'."
     }
 }
+variable "cpu_architecture" {
+    description = "CPU architecture for the ECS task definition: ARM64 or X86_64"
+    type        = string
+    default     = "X86_64"
+    validation {
+        condition     = contains(["ARM64", "X86_64"], var.cpu_architecture)
+        error_message = "cpu_architecture must be ARM64 or X86_64."
+    }
+}
 variable "task_cpu" {
     default     = "512"
     description = "CPU units for the task definition. Required for Fargate. Valid Fargate values: 256, 512, 1024, 2048, 4096"
@@ -188,9 +197,27 @@ variable "autoscaling_memory_scale_up_threshold" {
     type        = number
 }
 
+variable "autoscaling_cpu_scale_down_threshold" {
+    description = "CPU utilization percentage below which scale-in is allowed"
+    type        = number
+    default     = null
+    validation {
+        condition     = var.autoscaling_cpu_scale_down_threshold == null ? true : (var.autoscaling_cpu_scale_down_threshold >= 0 && var.autoscaling_cpu_scale_down_threshold <= 100)
+        error_message = "autoscaling_cpu_scale_down_threshold must be between 0 and 100."
+    }
+}
+variable "autoscaling_memory_scale_down_threshold" {
+    description = "Memory utilization percentage below which scale-in is allowed"
+    type        = number
+    default     = null
+    validation {
+        condition     = var.autoscaling_memory_scale_down_threshold == null ? true : (var.autoscaling_memory_scale_down_threshold >= 0 && var.autoscaling_memory_scale_down_threshold <= 100)
+        error_message = "autoscaling_memory_scale_down_threshold must be between 0 and 100."
+    }
+}
 variable "autoscaling_scale_down_threshold" {
     default     = 10
-    description = "Utilization percentage below which both CPU and memory must fall to trigger scale down"
+    description = "Legacy shared scale-down threshold; use separate CPU and memory thresholds when provided"
     type        = number
 }
 

@@ -1,6 +1,8 @@
 locals {
     is_fargate  = var.launch_type == "FARGATE"
     app_port    = var.type_project == "django" ? 8000 : 80
+    scale_down_cpu_threshold    = coalesce(var.autoscaling_cpu_scale_down_threshold, var.autoscaling_scale_down_threshold)
+    scale_down_memory_threshold = coalesce(var.autoscaling_memory_scale_down_threshold, var.autoscaling_scale_down_threshold)
     common_tags = merge(var.tags, {
         ENV     = "PROD"
         SERVICE = upper(var.name_main)
@@ -229,6 +231,11 @@ resource "aws_ecs_task_definition" "task_definition" {
     task_role_arn      = aws_iam_role.ecs_task_role.arn
     network_mode       = "awsvpc"
 
+    runtime_platform {
+        operating_system_family = "LINUX"
+        cpu_architecture        = var.cpu_architecture
+    }
+
     container_definitions = templatefile(var.container_path == "global/container_definition.json" ? "${path.module}/${var.container_path}" : var.container_path, {
         NAME_MAIN             = var.name_main
         REPOSITORY_URL        = aws_ecr_repository.ecr_repository.repository_url
@@ -426,7 +433,7 @@ resource "aws_cloudwatch_metric_alarm" "scale_down" {
     alarm_name          = "ecs-scale-down-${var.name_main}"
     comparison_operator = "LessThanOrEqualToThreshold"
     evaluation_periods  = 2
-    threshold           = var.autoscaling_scale_down_threshold
+    threshold           = 1.0
 
     metric_query {
         id          = "cpu"
@@ -460,7 +467,7 @@ resource "aws_cloudwatch_metric_alarm" "scale_down" {
 
     metric_query {
         id          = "combined"
-        expression  = "MAX([cpu, mem])"
+        expression  = "MAX([cpu/${local.scale_down_cpu_threshold}, mem/${local.scale_down_memory_threshold}])"
         label       = "Max CPU or Memory"
         return_data = true
     }
