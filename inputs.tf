@@ -189,36 +189,44 @@ variable "autoscaling_cpu_scale_up_threshold" {
     default     = 50
     description = "CPU utilization percentage that triggers scale up"
     type        = number
+
+    validation {
+        condition     = var.autoscaling_cpu_scale_up_threshold > 0 && var.autoscaling_cpu_scale_up_threshold <= 100
+        error_message = "autoscaling_cpu_scale_up_threshold must be greater than 0 and at most 100."
+    }
 }
 
 variable "autoscaling_memory_scale_up_threshold" {
     default     = 70
     description = "Memory utilization percentage that triggers scale up"
     type        = number
+
+    validation {
+        condition     = var.autoscaling_memory_scale_up_threshold > 0 && var.autoscaling_memory_scale_up_threshold <= 100
+        error_message = "autoscaling_memory_scale_up_threshold must be greater than 0 and at most 100."
+    }
 }
 
 variable "autoscaling_cpu_scale_down_threshold" {
     description = "CPU utilization percentage below which scale-in is allowed"
     type        = number
-    default     = null
+    default     = 20
+
     validation {
-        condition     = var.autoscaling_cpu_scale_down_threshold == null ? true : (var.autoscaling_cpu_scale_down_threshold >= 0 && var.autoscaling_cpu_scale_down_threshold <= 100)
-        error_message = "autoscaling_cpu_scale_down_threshold must be between 0 and 100."
+        condition     = var.autoscaling_cpu_scale_down_threshold > 0 && var.autoscaling_cpu_scale_down_threshold <= 100
+        error_message = "autoscaling_cpu_scale_down_threshold must be greater than 0 and at most 100."
     }
 }
+
 variable "autoscaling_memory_scale_down_threshold" {
     description = "Memory utilization percentage below which scale-in is allowed"
     type        = number
-    default     = null
+    default     = 50
+
     validation {
-        condition     = var.autoscaling_memory_scale_down_threshold == null ? true : (var.autoscaling_memory_scale_down_threshold >= 0 && var.autoscaling_memory_scale_down_threshold <= 100)
-        error_message = "autoscaling_memory_scale_down_threshold must be between 0 and 100."
+        condition     = var.autoscaling_memory_scale_down_threshold > 0 && var.autoscaling_memory_scale_down_threshold <= 100
+        error_message = "autoscaling_memory_scale_down_threshold must be greater than 0 and at most 100."
     }
-}
-variable "autoscaling_scale_down_threshold" {
-    default     = 10
-    description = "Legacy shared scale-down threshold; use separate CPU and memory thresholds when provided"
-    type        = number
 }
 
 variable "autoscaling_scale_up_cooldown" {

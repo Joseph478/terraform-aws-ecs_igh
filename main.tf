@@ -1,8 +1,6 @@
 locals {
     is_fargate  = var.launch_type == "FARGATE"
     app_port    = var.type_project == "django" ? 8000 : 80
-    scale_down_cpu_threshold    = coalesce(var.autoscaling_cpu_scale_down_threshold, var.autoscaling_scale_down_threshold)
-    scale_down_memory_threshold = coalesce(var.autoscaling_memory_scale_down_threshold, var.autoscaling_scale_down_threshold)
     common_tags = merge(var.tags, {
         ENV     = "PROD"
         SERVICE = upper(var.name_main)
@@ -467,7 +465,7 @@ resource "aws_cloudwatch_metric_alarm" "scale_down" {
 
     metric_query {
         id          = "combined"
-        expression  = "MAX([cpu/${local.scale_down_cpu_threshold}, mem/${local.scale_down_memory_threshold}])"
+        expression  = "MAX([cpu/${var.autoscaling_cpu_scale_down_threshold}, mem/${var.autoscaling_memory_scale_down_threshold}])"
         label       = "Max CPU or Memory"
         return_data = true
     }
